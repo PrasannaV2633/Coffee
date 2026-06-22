@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember &amp; Oak — Small-Batch Coffee Roastery</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Fonts: Fraunces (display), Inter (body), Space Mono (stamps / data) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --espresso:#2A1D14;
+    --charcoal:#1A120B;
+    --cream:#F2E8D8;
+    --warm-white:#FAF6EF;
+    --copper:#C17F4E;
+    --copper-light:#D99A6C;
+    --sage:#6F7D58;
+    --sage-dark:#566346;
+    --line:rgba(242,232,216,0.16);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--warm-white);
+    color:var(--charcoal);
+    margin:0;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    margin:0;
+  }
+  .mono{
+    font-family:'Space Mono',monospace;
+  }
+  .eyebrow{
+    font-family:'Space Mono',monospace;
+    font-size:.72rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+  a{text-decoration:none;}
+  :focus-visible{
+    outline:2px solid var(--copper);
+    outline-offset:3px;
+  }
+  section{padding:6.5rem 0;}
+  @media (max-width: 767px){ section{padding:4rem 0;} }
+
+  /* ---------- NAVBAR ---------- */
+  .navbar-eo{
+    position:fixed; top:0; left:0; right:0; z-index:1000;
+    padding:1.1rem 0;
+    transition:background .35s ease, padding .35s ease, box-shadow .35s ease;
+    background:transparent;
+  }
+  .navbar-eo.scrolled{
+    background:rgba(26,18,11,0.94);
+    padding:.7rem 0;
+    box-shadow:0 8px 24px rgba(0,0,0,.18);
+    backdrop-filter:blur(6px);
+  }
+  .navbar-eo .brand-mark{
+    color:var(--cream);
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:1.25rem;
+    letter-spacing:.01em;
+    display:flex; flex-direction:column; line-height:1.05;
+  }
+  .navbar-eo .brand-mark small{
+    font-family:'Space Mono',monospace;
+    font-size:.6rem;
+    letter-spacing:.22em;
+    color:var(--copper-light);
+    font-weight:400;
+  }
+  .navbar-eo .nav-link{
+    color:var(--cream) !important;
+    font-size:.92rem;
+    font-weight:500;
+    margin:0 .9rem;
+    opacity:.85;
+    position:relative;
+  }
+  .navbar-eo .nav-link:hover{opacity:1;}
+  .navbar-eo .nav-link::after{
+    content:"";
+    position:absolute; left:0; bottom:-4px;
+    width:0; height:1px; background:var(--copper-light);
+    transition:width .25s ease;
+  }
+  .navbar-eo .nav-link:hover::after{width:100%;}
+  .btn-copper{
+    background:var(--copper);
+    border:1px solid var(--copper);
+    color:var(--charcoal);
+    font-weight:600;
+    padding:.55rem 1.3rem;
+    border-radius:2px;
+    transition:background .2s ease, transform .15s ease;
+  }
+  .btn-copper:hover{background:var(--copper-light); color:var(--charcoal); transform:translateY(-1px);}
+  .btn-outline-cream{
+    background:transparent;
+    border:1px solid rgba(242,232,216,0.45);
+    color:var(--cream);
+    font-weight:500;
+    padding:.55rem 1.3rem;
+    border-radius:2px;
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .btn-outline-cream:hover{border-color:var(--cream); background:rgba(242,232,216,0.08); color:var(--cream);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:radial-gradient(ellipse 90% 70% at 75% 15%, #3a2818 0%, var(--espresso) 55%, var(--charcoal) 100%);
+    min-height:100vh;
+    display:flex; align-items:center;
+    color:var(--cream);
+    position:relative;
+    overflow:hidden;
+    padding-top:6rem;
+  }
+  .steam{
+    position:absolute; pointer-events:none; opacity:.16;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(242,232,216,.6), transparent 70%);
+    filter:blur(2px);
+    animation:drift 11s ease-in-out infinite;
+  }
+  .steam.s1{width:160px;height:300px; top:8%; right:18%; animation-delay:0s;}
+  .steam.s2{width:120px;height:240px; top:30%; right:30%; animation-delay:2.5s;}
+  .steam.s3{width:90px;height:200px; top:5%; right:8%; animation-delay:5s;}
+  @keyframes drift{
+    0%,100%{transform:translateY(0) scaleY(1); opacity:.12;}
+    50%{transform:translateY(-26px) scaleY(1.12); opacity:.22;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .steam{animation:none;}
+  }
+  .hero .eyebrow{color:var(--copper-light); margin-bottom:1.1rem; display:block;}
+  .hero h1{
+    font-size:clamp(2.4rem, 4.6vw, 3.6rem);
+    line-height:1.08;
+    font-style:italic;
+    font-weight:500;
+    max-width:11ch;
+    color:var(--cream);
+  }
+  .hero p.lead-text{
+    color:rgba(242,232,216,0.78);
+    font-size:1.05rem;
+    max-width:34ch;
+    margin:1.4rem 0 2rem;
+  }
+  .hero-stats{
+    display:flex; gap:2.2rem; margin-top:3rem; padding-top:1.6rem;
+    border-top:1px solid var(--line);
+  }
+  .hero-stats div b{
+    display:block; font-family:'Space Mono',monospace; font-size:1.3rem; color:var(--copper-light);
+  }
+  .hero-stats div span{
+    font-size:.72rem; letter-spacing:.08em; color:rgba(242,232,216,0.6); text-transform:uppercase;
+  }
+
+  /* ---------- BREW DIAL (signature element) ---------- */
+  .dial-wrap{
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .dial-svg{width:100%; max-width:300px; height:auto;}
+  .dial-node{cursor:pointer; transition:transform .2s ease;}
+  .dial-node circle{fill:rgba(242,232,216,0.08); stroke:rgba(242,232,216,0.4); stroke-width:1.5; transition:fill .25s ease, stroke .25s ease;}
+  .dial-node text{fill:rgba(242,232,216,0.65); font-family:'Space Mono',monospace; font-size:9px; text-transform:uppercase; letter-spacing:.05em;}
+  .dial-node.active circle{fill:var(--copper); stroke:var(--copper);}
+  .dial-node.active text{fill:var(--cream); font-weight:700;}
+  .dial-needle{
+    transform-origin:150px 150px;
+    transition:transform .5s cubic-bezier(.45,0,.2,1);
+  }
+  @media (prefers-reduced-motion: reduce){ .dial-needle{transition:none;} }
+  .dial-readout{
+    margin-top:1.6rem; width:100%; max-width:300px;
+    border:1px dashed var(--line);
+    padding:1.1rem 1.3rem;
+  }
+  .dial-readout .method-name{
+    font-family:'Fraunces',serif; font-style:italic; font-size:1.15rem; color:var(--cream); margin-bottom:.5rem;
+  }
+  .dial-readout .row-line{
+    display:flex; justify-content:space-between;
+    font-family:'Space Mono',monospace; font-size:.78rem;
+    color:rgba(242,232,216,0.7);
+    padding:.18rem 0;
+  }
+  .dial-readout .row-line b{color:var(--copper-light); font-weight:400;}
+  .dial-buttons{display:flex; gap:.4rem; margin-top:1.2rem; flex-wrap:wrap; justify-content:center;}
+  .dial-buttons button{
+    background:transparent; border:1px solid var(--line); color:rgba(242,232,216,0.7);
+    font-family:'Space Mono',monospace; font-size:.65rem; letter-spacing:.05em; text-transform:uppercase;
+    padding:.4rem .7rem; border-radius:2px; cursor:pointer; transition:all .2s ease;
+  }
+  .dial-buttons button:hover{border-color:var(--copper-light); color:var(--cream);}
+  .dial-buttons button.active{background:var(--copper); border-color:var(--copper); color:var(--charcoal); font-weight:700;}
+
+  /* ---------- STORY (kraft section) ---------- */
+  .story{
+    background:
+      repeating-linear-gradient(135deg, rgba(0,0,0,0.025) 0px, rgba(0,0,0,0.025) 1px, transparent 1px, transparent 14px),
+      #E9DCC4;
+    color:var(--charcoal);
+  }
+  .story .eyebrow{color:var(--sage-dark);}
+  .story h2{font-size:clamp(1.9rem,3vw,2.5rem); font-style:italic; margin:.4rem 0 1.3rem;}
+  .story p{color:#4a3c2c; line-height:1.75; max-width:46ch;}
+  .batch-card{
+    background:var(--warm-white);
+    border:1px dashed #b89e74;
+    transform:rotate(-1.4deg);
+    padding:1.8rem 1.6rem;
+    box-shadow:0 14px 28px rgba(60,40,15,0.14);
+    font-family:'Space Mono',monospace;
+  }
+  .batch-card .stamp-title{
+    font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--sage-dark);
+    border-bottom:1px solid #d8c7a3; padding-bottom:.7rem; margin-bottom:.9rem;
+  }
+  .batch-card .stamp-row{display:flex; justify-content:space-between; font-size:.82rem; padding:.3rem 0; color:#473a28;}
+  .batch-card .stamp-row b{color:var(--charcoal); font-weight:700;}
+
+  /* ---------- MENU ---------- */
+  .menu{background:var(--warm-white);}
+  .menu .eyebrow{color:var(--copper);}
+  .menu h2{font-size:clamp(1.9rem,3vw,2.5rem); font-style:italic; margin:.4rem 0 2.2rem;}
+  .menu-tabs .nav-link{
+    font-family:'Space Mono',monospace; font-size:.78rem; letter-spacing:.07em; text-transform:uppercase;
+    color:#7a6a52; border:none; border-bottom:2px solid transparent; padding:.6rem .2rem; margin-right:1.8rem; border-radius:0;
+  }
+  .menu-tabs .nav-link.active{color:var(--charcoal); border-bottom-color:var(--copper); background:transparent;}
+  .menu-item{
+    display:flex; align-items:baseline; gap:.6rem; padding:.85rem 0;
+    border-bottom:1px solid rgba(0,0,0,0.07);
+  }
+  .menu-item .name{font-family:'Fraunces',serif; font-weight:500; font-size:1.05rem; white-space:nowrap;}
+  .menu-item .desc{font-size:.82rem; color:#8a7c66; display:block; margin-top:.15rem;}
+  .menu-item .dots{flex:1; border-bottom:2px dotted #c9b896; height:0; align-self:center; margin-bottom:.35rem;}
+  .menu-item .price{font-family:'Space Mono',monospace; font-size:.95rem; color:var(--copper); font-weight:700; white-space:nowrap;}
+
+  /* ---------- BREW GUIDE GRID ---------- */
+  .brewguide{background:var(--charcoal); color:var(--cream);}
+  .brewguide .eyebrow{color:var(--sage);}
+  .brewguide h2{font-size:clamp(1.9rem,3vw,2.5rem); font-style:italic; color:var(--cream); margin:.4rem 0 2.4rem;}
+  .bg-card{
+    border:1px solid var(--line); padding:1.7rem 1.4rem; height:100%;
+    transition:border-color .25s ease, transform .25s ease;
+  }
+  .bg-card:hover{border-color:var(--copper-light); transform:translateY(-4px);}
+  .bg-card .timer{font-family:'Space Mono',monospace; font-size:2.1rem; color:var(--copper-light); line-height:1;}
+  .bg-card h4{font-style:italic; font-size:1.15rem; margin:.6rem 0 .8rem; color:var(--cream);}
+  .bg-card .meta{font-family:'Space Mono',monospace; font-size:.7rem; color:rgba(242,232,216,0.55); letter-spacing:.04em; margin-bottom:.5rem;}
+  .bg-card p{font-size:.86rem; color:rgba(242,232,216,0.7); line-height:1.6; margin:0;}
+
+  /* ---------- ATMOSPHERE ---------- */
+  .atmosphere{background:var(--warm-white);}
+  .atmosphere .eyebrow{color:var(--copper);}
+  .atmosphere h2{font-size:clamp(1.9rem,3vw,2.5rem); font-style:italic; margin:.4rem 0 2.2rem;}
+  .atmos-card{
+    aspect-ratio:4/5; border-radius:3px; position:relative; overflow:hidden;
+    display:flex; align-items:flex-end; padding:1.1rem;
+  }
+  .atmos-card span{
+    color:var(--warm-white); font-family:'Space Mono',monospace; font-size:.72rem; letter-spacing:.05em;
+    text-transform:uppercase; position:relative; z-index:2;
+  }
+  .atmos-card::after{content:""; position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.55), transparent 55%); z-index:1;}
+  .pattern-wood{background:repeating-linear-gradient(100deg, #6b4a30, #6b4a30 6px, #5a3c24 6px, #5a3c24 13px);}
+  .pattern-steam{background:radial-gradient(circle at 30% 20%, rgba(255,255,255,.25), transparent 40%), radial-gradient(circle at 70% 50%, rgba(255,255,255,.18), transparent 35%), radial-gradient(circle at 45% 80%, rgba(255,255,255,.2), transparent 40%), var(--espresso);}
+  .pattern-leaf{background:repeating-radial-gradient(circle at 0 0, var(--sage) 0, var(--sage) 2px, transparent 2px, transparent 16px), var(--sage-dark);}
+  .pattern-rings{background:repeating-radial-gradient(circle at 50% 50%, #C17F4E 0, #C17F4E 2px, #8a5a34 2px, #8a5a34 4px, transparent 4px, transparent 22px), var(--charcoal);}
+
+  /* ---------- TESTIMONIALS ---------- */
+  .testimonials{background:#E9DCC4;}
+  .testimonials .eyebrow{color:var(--sage-dark);}
+  .testimonials h2{font-size:clamp(1.9rem,3vw,2.5rem); font-style:italic; margin:.4rem 0 2.4rem;}
+  .quote-card{background:var(--warm-white); padding:2.4rem; border-radius:3px; min-height:230px;}
+  .quote-card p{font-family:'Fraunces',serif; font-style:italic; font-size:1.2rem; line-height:1.6; color:var(--charcoal);}
+  .quote-avatar{
+    width:38px; height:38px; border-radius:50%; background:var(--copper); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-family:'Space Mono',monospace; font-size:.78rem; font-weight:700;
+  }
+  .carousel-control-prev, .carousel-control-next{width:5%;}
+  .carousel-control-prev-icon, .carousel-control-next-icon{filter:invert(1) grayscale(100);}
+  .carousel-indicators [data-bs-target]{background-color:var(--copper);}
+
+  /* ---------- VISIT ---------- */
+  .visit{background:var(--espresso); color:var(--cream);}
+  .visit .eyebrow{color:var(--copper-light);}
+  .visit h2{font-size:clamp(1.9rem,3vw,2.5rem); font-style:italic; color:var(--cream); margin:.4rem 0 1.8rem;}
+  .hours-row{display:flex; justify-content:space-between; font-family:'Space Mono',monospace; font-size:.88rem; padding:.5rem 0; border-bottom:1px solid var(--line); color:rgba(242,232,216,0.85);}
+  .visit address{font-style:normal; line-height:1.7; color:rgba(242,232,216,0.78); margin:1.6rem 0;}
+  .map-illustration{width:100%; height:auto;}
+
+  /* ---------- NEWSLETTER ---------- */
+  .newsletter{background:var(--copper); padding:3.5rem 0;}
+  .newsletter h3{font-size:1.7rem; font-style:italic; color:var(--charcoal);}
+  .newsletter p{color:#5a3e23; margin-bottom:0;}
+  .newsletter input{
+    border:1px solid #8a5a34; border-radius:2px; padding:.7rem 1rem; background:rgba(255,255,255,.6); min-width:240px;
+  }
+  .newsletter input:focus{outline:none; box-shadow:0 0 0 2px var(--charcoal);}
+  .newsletter .btn-dark-eo{
+    background:var(--charcoal); color:var(--cream); border:none; padding:.7rem 1.4rem; border-radius:2px; font-weight:600;
+  }
+  .newsletter .btn-dark-eo:hover{background:#000;}
+
+  /* ---------- FOOTER ---------- */
+  .footer-eo{background:var(--charcoal); color:rgba(242,232,216,0.65); padding:4rem 0 1.6rem;}
+  .footer-eo h5{color:var(--cream); font-size:.85rem; letter-spacing:.1em; text-transform:uppercase; font-family:'Space Mono',monospace; margin-bottom:1.1rem;}
+  .footer-eo a{color:rgba(242,232,216,0.65); display:block; margin-bottom:.5rem; font-size:.92rem; transition:color .2s ease;}
+  .footer-eo a:hover{color:var(--copper-light);}
+  .footer-eo .brand-mark{color:var(--cream); font-family:'Fraunces',serif; font-style:italic; font-size:1.4rem;}
+  .footer-bottom{border-top:1px solid var(--line); margin-top:2.8rem; padding-top:1.4rem; font-size:.78rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem;}
+  .social-row{display:flex; gap:.8rem; margin-top:1rem;}
+  .social-row a{
+    width:34px; height:34px; border:1px solid var(--line); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; margin:0;
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar-eo" id="mainNav">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a href="#" class="brand-mark">EMBER &amp; OAK<small>ROASTERY &amp; CAFE</small></a>
+
+    <div class="d-none d-lg-flex align-items-center">
+      <a class="nav-link" href="#story">Story</a>
+      <a class="nav-link" href="#menu">Menu</a>
+      <a class="nav-link" href="#brew-guide">Brew Guide</a>
+      <a class="nav-link" href="#visit">Visit</a>
+    </div>
+
+    <a href="#menu" class="btn-copper d-none d-md-inline-block">View Menu</a>
+
+    <button class="btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" style="color:var(--cream); border:1px solid var(--line);">
+      ☰
+    </button>
+  </div>
+</nav>
+
+<!-- mobile offcanvas -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="mobileNav" style="background:var(--charcoal); color:var(--cream);">
+  <div class="offcanvas-header">
+    <span class="brand-mark">EMBER &amp; OAK</span>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column gap-3">
+    <a class="nav-link fs-5" href="#story" data-bs-dismiss="offcanvas">Story</a>
+    <a class="nav-link fs-5" href="#menu" data-bs-dismiss="offcanvas">Menu</a>
+    <a class="nav-link fs-5" href="#brew-guide" data-bs-dismiss="offcanvas">Brew Guide</a>
+    <a class="nav-link fs-5" href="#visit" data-bs-dismiss="offcanvas">Visit</a>
+  </div>
+</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="hero">
+  <div class="steam s1"></div>
+  <div class="steam s2"></div>
+  <div class="steam s3"></div>
+  <div class="container">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <span class="eyebrow">Small batch &middot; Roasted on site &middot; Est. 2016</span>
+        <h1>Roasted slow.<br>Poured with intent.</h1>
+        <p class="lead-text">A neighborhood roastery built around one idea: coffee tastes better when someone actually pays attention to it &mdash; from the farm gate to the cup in your hand.</p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="#menu" class="btn-copper">View the menu</a>
+          <a href="#visit" class="btn-outline-cream">Find us</a>
+        </div>
+        <div class="hero-stats">
+          <div><b>11</b><span>Years roasting</span></div>
+          <div><b>6</b><span>Origins on bar</span></div>
+          <div><b>180&deg;F&ndash;435&deg;F</b><span>Roast range</span></div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="dial-wrap">
+          <svg class="dial-svg" viewBox="0 0 300 300" role="img" aria-label="Brew method selector dial">
+            <circle cx="150" cy="150" r="118" fill="none" stroke="rgba(242,232,216,0.18)" stroke-width="1"/>
+            <circle cx="150" cy="150" r="80" fill="none" stroke="rgba(242,232,216,0.1)" stroke-width="1"/>
+            <!-- needle -->
+            <g id="needle" class="dial-needle">
+              <line x1="150" y1="150" x2="150" y2="48" stroke="var(--copper)" stroke-width="2"/>
+              <circle cx="150" cy="150" r="6" fill="var(--copper)"/>
+            </g>
+            <!-- nodes -->
+            <g class="dial-node active" data-method="pourover" transform="translate(150,32)">
+              <circle r="16"/><text text-anchor="middle" dy="32">Pour-Over</text>
+            </g>
+            <g class="dial-node" data-method="espresso" transform="translate(268,150)">
+              <circle r="16"/><text text-anchor="middle" dy="4" transform="translate(-44,0)">Espresso</text>
+            </g>
+            <g class="dial-node" data-method="frenchpress" transform="translate(150,268)">
+              <circle r="16"/><text text-anchor="middle" dy="-22">French Press</text>
+            </g>
+            <g class="dial-node" data-method="coldbrew" transform="translate(32,150)">
+              <circle r="16"/><text text-anchor="middle" dy="4" transform="translate(44,0)">Cold Brew</text>
+            </g>
+          </svg>
+
+          <div class="dial-readout">
+            <div class="method-name" id="readoutName">Pour-Over</div>
+            <div class="row-line"><span>Brew time</span><b id="readoutTime">3:30</b></div>
+            <div class="row-line"><span>Grind size</span><b id="readoutGrind">Medium</b></div>
+            <div class="row-line"><span>Tasting note</span><b id="readoutNote">Jasmine, stone fruit</b></div>
+          </div>
+
+          <div class="dial-buttons" role="group" aria-label="Select brew method">
+            <button class="active" data-method="pourover">Pour-Over</button>
+            <button data-method="espresso">Espresso</button>
+            <button data-method="frenchpress">French Press</button>
+            <button data-method="coldbrew">Cold Brew</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= STORY ================= -->
+<section class="story" id="story">
+  <div class="container">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <span class="eyebrow">How it started</span>
+        <h2>A roaster, a notebook, and a lot of bad first batches.</h2>
+        <p>Ember &amp; Oak started in a garage with a 1kg sample roaster and a notebook full of failed roast curves. Eleven years later, the notebook is a lot thicker and the roaster is a lot bigger, but the habit hasn't changed: every batch gets logged, cupped, and argued about before it goes anywhere near a bag.</p>
+        <p>We buy direct from six small farms and co-ops, pay above market, and roast in lots small enough that the person pulling your shot probably remembers tasting the green sample.</p>
+      </div>
+      <div class="col-lg-5 offset-lg-1">
+        <div class="batch-card">
+          <div class="stamp-title">Current Batch &middot; Card No. 0427</div>
+          <div class="stamp-row"><span>Origin</span><b>Yirgacheffe, Ethiopia</b></div>
+          <div class="stamp-row"><span>Process</span><b>Washed</b></div>
+          <div class="stamp-row"><span>Altitude</span><b>1,950m</b></div>
+          <div class="stamp-row"><span>Roast date</span><b>06 / 19 / 2026</b></div>
+          <div class="stamp-row"><span>Roast level</span><b>Light-Medium</b></div>
+          <div class="stamp-row"><span>Cupping score</span><b>87.5</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MENU ================= -->
+<section class="menu" id="menu">
+  <div class="container">
+    <span class="eyebrow">On the bar</span>
+    <h2>The menu</h2>
+
+    <ul class="nav menu-tabs mb-4" id="menuTab" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="coffee-tab" data-bs-toggle="tab" data-bs-target="#coffee-pane" type="button" role="tab">Coffee</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="cold-tab" data-bs-toggle="tab" data-bs-target="#cold-pane" type="button" role="tab">Cold &amp; Tea</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pastry-tab" data-bs-toggle="tab" data-bs-target="#pastry-pane" type="button" role="tab">Pastries</button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="coffee-pane" role="tabpanel">
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="menu-item"><span class="name">House Drip<span class="desc">Rotating single origin, brewed to order</span></span><span class="dots"></span><span class="price">$3.50</span></div>
+            <div class="menu-item"><span class="name">Pour-Over<span class="desc">Single origin, V60</span></span><span class="dots"></span><span class="price">$5.50</span></div>
+            <div class="menu-item"><span class="name">Cortado<span class="desc">Equal parts espresso &amp; steamed milk</span></span><span class="dots"></span><span class="price">$4.00</span></div>
+          </div>
+          <div class="col-lg-6">
+            <div class="menu-item"><span class="name">Cappuccino<span class="desc">Double shot, dry foam</span></span><span class="dots"></span><span class="price">$4.50</span></div>
+            <div class="menu-item"><span class="name">Oak Barrel Espresso<span class="desc">Our house blend, barrel-rested</span></span><span class="dots"></span><span class="price">$4.75</span></div>
+            <div class="menu-item"><span class="name">Mocha<span class="desc">60% cacao, steamed milk</span></span><span class="dots"></span><span class="price">$5.25</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="cold-pane" role="tabpanel">
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="menu-item"><span class="name">Cold Brew<span class="desc">Steeped 16 hours</span></span><span class="dots"></span><span class="price">$4.50</span></div>
+            <div class="menu-item"><span class="name">Nitro Cold Brew<span class="desc">Cascading, on tap</span></span><span class="dots"></span><span class="price">$5.00</span></div>
+          </div>
+          <div class="col-lg-6">
+            <div class="menu-item"><span class="name">Iced Matcha Latte<span class="desc">Ceremonial grade, oat milk</span></span><span class="dots"></span><span class="price">$5.25</span></div>
+            <div class="menu-item"><span class="name">Honey Lavender Tonic<span class="desc">Espresso, honey, soda</span></span><span class="dots"></span><span class="price">$5.50</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="pastry-pane" role="tabpanel">
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="menu-item"><span class="name">Brown Butter Croissant</span><span class="dots"></span><span class="price">$4.25</span></div>
+            <div class="menu-item"><span class="name">Cardamom Bun</span><span class="dots"></span><span class="price">$4.00</span></div>
+          </div>
+          <div class="col-lg-6">
+            <div class="menu-item"><span class="name">Olive Oil Cake</span><span class="dots"></span><span class="price">$4.75</span></div>
+            <div class="menu-item"><span class="name">Sourdough Toast<span class="desc">Ricotta, honey, sea salt</span></span><span class="dots"></span><span class="price">$7.50</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BREW GUIDE ================= -->
+<section class="brewguide" id="brew-guide">
+  <div class="container">
+    <span class="eyebrow">Four ways to brew</span>
+    <h2>Same beans, different cup.</h2>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="bg-card">
+          <div class="timer">3:30</div>
+          <h4>Pour-Over</h4>
+          <div class="meta">GRIND &middot; MEDIUM</div>
+          <p>Clean and bright. Best for light roasts where you want the fruit and floral notes up front.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="bg-card">
+          <div class="timer">0:28</div>
+          <h4>Espresso</h4>
+          <div class="meta">GRIND &middot; FINE</div>
+          <p>Concentrated and syrupy. Pulled short for sweetness, balanced against bitterness.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="bg-card">
+          <div class="timer">4:00</div>
+          <h4>French Press</h4>
+          <div class="meta">GRIND &middot; COARSE</div>
+          <p>Full immersion, heavier body. Good for darker roasts that want a bit of weight.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="bg-card">
+          <div class="timer">16:00</div>
+          <h4>Cold Brew</h4>
+          <div class="meta">GRIND &middot; COARSE</div>
+          <p>Slow steep, low acidity. Smooth enough to drink black, all day, over ice.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ATMOSPHERE ================= -->
+<section class="atmosphere" id="atmosphere">
+  <div class="container">
+    <span class="eyebrow">Around the shop</span>
+    <h2>Where to find us inside</h2>
+    <div class="row g-3">
+      <div class="col-6 col-lg-3"><div class="atmos-card pattern-wood"><span>The Roastery Floor</span></div></div>
+      <div class="col-6 col-lg-3"><div class="atmos-card pattern-steam"><span>The Bar</span></div></div>
+      <div class="col-6 col-lg-3"><div class="atmos-card pattern-leaf"><span>The Garden Patio</span></div></div>
+      <div class="col-6 col-lg-3"><div class="atmos-card pattern-rings"><span>Sunday Cupping</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TESTIMONIALS ================= -->
+<section class="testimonials" id="testimonials">
+  <div class="container">
+    <span class="eyebrow">From the regulars</span>
+    <h2>What people order, then keep saying</h2>
+
+    <div id="reviewCarousel" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <div class="row justify-content-center">
+            <div class="col-lg-8">
+              <div class="quote-card">
+                <p>&ldquo;The pour-over here ruined every other coffee shop for me. Genuinely. I check the batch card before I order now.&rdquo;</p>
+                <div class="d-flex align-items-center gap-2 mt-3">
+                  <div class="quote-avatar">MR</div>
+                  <div class="mono" style="font-size:.8rem; color:#5a4a36;">Maya R. &middot; regular since 2019</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <div class="row justify-content-center">
+            <div class="col-lg-8">
+              <div class="quote-card">
+                <p>&ldquo;I bring my laptop here twice a week. Good wifi, better cortado, nobody rushes you off the table.&rdquo;</p>
+                <div class="d-flex align-items-center gap-2 mt-3">
+                  <div class="quote-avatar">DK</div>
+                  <div class="mono" style="font-size:.8rem; color:#5a4a36;">Daniel K. &middot; freelancer</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <div class="row justify-content-center">
+            <div class="col-lg-8">
+              <div class="quote-card">
+                <p>&ldquo;Their cardamom bun alone is worth the drive across town. The coffee's just a very good bonus.&rdquo;</p>
+                <div class="d-flex align-items-center gap-2 mt-3">
+                  <div class="quote-avatar">PS</div>
+                  <div class="mono" style="font-size:.8rem; color:#5a4a36;">Priya S. &middot; neighborhood regular</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#reviewCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#reviewCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+      </button>
+      <div class="carousel-indicators" style="position:relative; margin-top:1.6rem;">
+        <button type="button" data-bs-target="#reviewCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#reviewCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#reviewCarousel" data-bs-slide-to="2"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VISIT ================= -->
+<section class="visit" id="visit">
+  <div class="container">
+    <div class="row gy-5">
+      <div class="col-lg-5">
+        <span class="eyebrow">Come by</span>
+        <h2>Visit the shop</h2>
+        <address>
+          412 Kestrel Lane<br>
+          Riverside District<br>
+          Madurai, Tamil Nadu 625002
+        </address>
+        <div class="hours-row"><span>Mon &ndash; Fri</span><span>7:00 &ndash; 18:00</span></div>
+        <div class="hours-row"><span>Saturday</span><span>7:30 &ndash; 18:00</span></div>
+        <div class="hours-row"><span>Sunday</span><span>8:00 &ndash; 16:00 (Cupping at 10:00)</span></div>
+        <p class="mono" style="font-size:.82rem; color:rgba(242,232,216,.6); margin-top:1.3rem;">tel: +91 452 555 0148</p>
+      </div>
+      <div class="col-lg-7">
+        <svg class="map-illustration" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
+          <rect width="600" height="320" fill="#241910"/>
+          <g stroke="rgba(242,232,216,0.18)" stroke-width="2">
+            <line x1="0" y1="60" x2="600" y2="60"/>
+            <line x1="0" y1="180" x2="600" y2="180"/>
+            <line x1="0" y1="260" x2="600" y2="260"/>
+            <line x1="150" y1="0" x2="150" y2="320"/>
+            <line x1="340" y1="0" x2="340" y2="320"/>
+            <line x1="470" y1="0" x2="470" y2="320"/>
+          </g>
+          <rect x="20" y="75" width="100" height="90" fill="rgba(242,232,216,0.06)"/>
+          <rect x="360" y="20" width="90" height="30" fill="rgba(242,232,216,0.06)"/>
+          <rect x="490" y="190" width="90" height="60" fill="rgba(242,232,216,0.06)"/>
+          <rect x="170" y="195" width="150" height="55" fill="var(--copper)" opacity="0.9"/>
+          <text x="245" y="227" text-anchor="middle" font-family="Space Mono, monospace" font-size="12" fill="#1A120B" font-weight="700">EMBER &amp; OAK</text>
+          <circle cx="245" cy="180" r="9" fill="var(--cream)"/>
+          <path d="M245 180 L245 150" stroke="var(--cream)" stroke-width="2"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NEWSLETTER ================= -->
+<section class="newsletter">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h3>Get first-pour notifications.</h3>
+      <p>New origins, seasonal menu drops, the occasional cupping invite. No spam, just coffee.</p>
+    </div>
+    <form class="d-flex gap-2 flex-wrap" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Subscribed';">
+      <input type="email" required placeholder="you@email.com" aria-label="Email address">
+      <button type="submit" class="btn-dark-eo">Subscribe</button>
+    </form>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer-eo">
+  <div class="container">
+    <div class="row gy-4">
+      <div class="col-lg-4">
+        <div class="brand-mark mb-2">Ember &amp; Oak</div>
+        <p style="max-width:30ch;">Small-batch roastery and cafe in the Riverside District. Roasting since 2016.</p>
+        <div class="social-row">
+          <a href="#" aria-label="Instagram">IG</a>
+          <a href="#" aria-label="Twitter / X">X</a>
+        </div>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h5>Explore</h5>
+        <a href="#story">Story</a>
+        <a href="#menu">Menu</a>
+        <a href="#brew-guide">Brew Guide</a>
+        <a href="#visit">Visit</a>
+      </div>
+      <div class="col-lg-3 col-6">
+        <h5>Visit</h5>
+        <a href="#visit">412 Kestrel Lane, Riverside</a>
+        <a href="#visit">Madurai, Tamil Nadu 625002</a>
+        <a href="tel:+914525550148">+91 452 555 0148</a>
+      </div>
+      <div class="col-lg-3">
+        <h5>Hours</h5>
+        <a href="#visit" class="mb-1">Mon&ndash;Fri &middot; 7:00&ndash;18:00</a>
+        <a href="#visit" class="mb-1">Sat &middot; 7:30&ndash;18:00</a>
+        <a href="#visit">Sun &middot; 8:00&ndash;16:00</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Ember &amp; Oak Roastery. All rights reserved.</span>
+      <span class="mono">Roasted &amp; built with intent.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // Navbar solid background on scroll
+  const nav = document.getElementById('mainNav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Brew dial data
+  const brewData = {
+    pourover:   { name:'Pour-Over',   time:'3:30',  grind:'Medium',  note:'Jasmine, stone fruit', angle:0 },
+    espresso:   { name:'Espresso',    time:'0:28',  grind:'Fine',    note:'Dark chocolate, caramel', angle:90 },
+    frenchpress:{ name:'French Press',time:'4:00',  grind:'Coarse',  note:'Toasted hazelnut, heavy body', angle:180 },
+    coldbrew:   { name:'Cold Brew',   time:'16:00 hrs', grind:'Coarse', note:'Cocoa, low acid, smooth', angle:270 }
+  };
+
+  const needle = document.getElementById('needle');
+  const readoutName = document.getElementById('readoutName');
+  const readoutTime = document.getElementById('readoutTime');
+  const readoutGrind = document.getElementById('readoutGrind');
+  const readoutNote = document.getElementById('readoutNote');
+  const dialButtons = document.querySelectorAll('.dial-buttons button');
+  const dialNodes = document.querySelectorAll('.dial-node');
+
+  function setBrewMethod(method){
+    const data = brewData[method];
+    if(!data) return;
+    needle.style.transform = `rotate(${data.angle}deg)`;
+    readoutName.textContent = data.name;
+    readoutTime.textContent = data.time;
+    readoutGrind.textContent = data.grind;
+    readoutNote.textContent = data.note;
+
+    dialButtons.forEach(b => b.classList.toggle('active', b.dataset.method === method));
+    dialNodes.forEach(n => n.classList.toggle('active', n.dataset.method === method));
+  }
+
+  dialButtons.forEach(btn => {
+    btn.addEventListener('click', () => setBrewMethod(btn.dataset.method));
+  });
+  dialNodes.forEach(node => {
+    node.addEventListener('click', () => setBrewMethod(node.dataset.method));
+  });
+</script>
+</body>
+</html>
